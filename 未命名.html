@@ -1,0 +1,1783 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>爱豆宇宙 · IDOL UNIVERSE</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+SC:wght@300;400;500;700;900&family=Playfair+Display:ital,wght@0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root {
+  --pink: #FF4D8D;
+  --pink-soft: #FFB3CF;
+  --pink-glow: rgba(255,77,141,0.3);
+  --purple: #9B5DE5;
+  --gold: #F4C430;
+  --dark: #0D0A14;
+  --dark2: #1A1426;
+  --dark3: #241C34;
+  --card: rgba(255,255,255,0.05);
+  --card-hover: rgba(255,255,255,0.09);
+  --text: #F0E6FF;
+  --text-dim: rgba(240,230,255,0.5);
+  --border: rgba(255,255,255,0.08);
+  --red: #FF3B5C;
+  --green: #2ECC71;
+  --blue: #4DACFF;
+}
+
+* { margin:0; padding:0; box-sizing:border-box; }
+
+body {
+  background: var(--dark);
+  color: var(--text);
+  font-family: 'Noto Sans SC', sans-serif;
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+/* BG */
+body::before {
+  content:'';
+  position:fixed;
+  inset:0;
+  background: 
+    radial-gradient(ellipse 60% 40% at 80% 10%, rgba(155,93,229,0.15) 0%, transparent 60%),
+    radial-gradient(ellipse 50% 50% at 20% 80%, rgba(255,77,141,0.12) 0%, transparent 60%),
+    radial-gradient(ellipse 40% 30% at 50% 50%, rgba(244,196,48,0.04) 0%, transparent 70%);
+  pointer-events:none; z-index:0;
+}
+
+/* ========== LOGIN PAGE ========== */
+#login {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: var(--dark);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 20px;
+  transition: all 0.6s ease;
+}
+#login.hide {
+  opacity: 0;
+  transform: scale(1.05);
+  pointer-events: none;
+}
+.login-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 36px;
+  color: var(--pink);
+  margin-bottom: 40px;
+  letter-spacing: 2px;
+}
+.login-sub {
+  font-size: 13px;
+  color: var(--text-dim);
+  margin-bottom: 30px;
+  letter-spacing: 1px;
+}
+.passcode-dots {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+.pass-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  border: 2px solid var(--text-dim);
+  transition: all 0.2s;
+}
+.pass-dot.filled {
+  background: var(--pink);
+  border-color: var(--pink);
+  box-shadow: 0 0 10px var(--pink);
+}
+.pad {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 300px;
+  width: 100%;
+}
+.pad-key {
+  aspect-ratio: 1/1;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  font-weight: 300;
+  background: rgba(255,255,255,0.04);
+  border: none;
+  color: var(--text);
+  cursor: pointer;
+  transition: all 0.15s;
+}
+.pad-key:active {
+  background: rgba(255,77,141,0.2);
+  transform: scale(0.92);
+}
+.pad-key.del {
+  font-size: 20px;
+  color: var(--text-dim);
+}
+
+/* SPLASH */
+#splash {
+  position:fixed; inset:0; z-index:1000;
+  background: var(--dark);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition: opacity 0.8s, transform 0.8s;
+  opacity: 0;
+  pointer-events: none;
+}
+#splash.show {
+  opacity: 1;
+  pointer-events: all;
+}
+#splash.hide { opacity:0; transform:scale(1.05); pointer-events:none; }
+.splash-star { font-size:64px; animation: pulse 1.5s infinite; }
+.splash-title { font-family:'Playfair Display',serif; font-size:42px; color:var(--pink); margin:16px 0 8px; letter-spacing:2px; }
+.splash-sub { color:var(--text-dim); font-size:13px; letter-spacing:6px; text-transform:uppercase; }
+.splash-bar { width:200px; height:3px; background:var(--dark3); border-radius:2px; margin-top:40px; overflow:hidden; }
+.splash-bar-fill { height:100%; background: linear-gradient(90deg, var(--pink), var(--purple)); border-radius:2px; animation: load 2s ease forwards; }
+@keyframes load { from{width:0} to{width:100%} }
+@keyframes pulse { 0%,100%{transform:scale(1)} 50%{transform:scale(1.1)} }
+
+/* LAYOUT */
+#app { position:relative; z-index:1; display:none; flex-direction:column; min-height:100vh; max-width:430px; margin:0 auto; }
+#app.show { display:flex; }
+
+/* NAV */
+nav {
+  position:fixed; bottom:0; left:50%; transform:translateX(-50%);
+  width:100%; max-width:430px;
+  background: rgba(13,10,20,0.95);
+  backdrop-filter: blur(20px);
+  border-top: 1px solid var(--border);
+  display:flex; z-index:100;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+}
+.nav-item {
+  flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  padding:10px 4px 8px; cursor:pointer; transition:all 0.2s; position:relative;
+  font-size:10px; color:var(--text-dim); gap:4px;
+}
+.nav-item.active { color:var(--pink); }
+.nav-item:active { transform:scale(0.9); }
+.nav-icon { font-size:20px; line-height:1; }
+.nav-badge {
+  position:absolute; top:6px; right:calc(50% - 16px);
+  background:var(--red); color:#fff; font-size:9px; font-weight:700;
+  border-radius:8px; padding:1px 5px; min-width:16px; text-align:center;
+}
+
+/* PAGE */
+.page { display:none; flex-direction:column; padding-bottom:90px; min-height:100vh; }
+.page.active { display:flex; }
+
+/* HEADER */
+.page-header {
+  padding:16px 20px 12px;
+  display:flex; align-items:center; justify-content:space-between;
+  position:sticky; top:0; z-index:50;
+  background: rgba(13,10,20,0.85); backdrop-filter:blur(16px);
+  border-bottom:1px solid var(--border);
+}
+.page-title { font-size:18px; font-weight:700; }
+.page-subtitle { font-size:11px; color:var(--text-dim); margin-top:2px; }
+
+/* CARDS */
+.card {
+  background: var(--card); border:1px solid var(--border);
+  border-radius:16px; padding:16px; margin:0 16px 12px;
+  transition: background 0.2s;
+}
+.card:active { background: var(--card-hover); }
+
+/* ============ HOME PAGE ============ */
+.idol-hero {
+  position:relative; margin:16px 16px 0;
+  border-radius:24px; overflow:hidden;
+  background: linear-gradient(135deg, var(--dark3), #2D1F3D);
+  border:1px solid var(--border);
+}
+.idol-hero-bg {
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 30% 50%, rgba(255,77,141,0.2), transparent 60%),
+              radial-gradient(ellipse at 80% 30%, rgba(155,93,229,0.15), transparent 50%);
+}
+.idol-hero-content { position:relative; padding:24px; display:flex; gap:20px; align-items:center; }
+.idol-avatar-wrap { position:relative; flex-shrink:0; }
+.idol-avatar {
+  width:88px; height:88px; border-radius:50%;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  display:flex; align-items:center; justify-content:center;
+  font-size:36px; border:3px solid rgba(255,77,141,0.5);
+  box-shadow: 0 0 30px var(--pink-glow);
+  animation: avatarGlow 3s ease-in-out infinite;
+}
+@keyframes avatarGlow { 0%,100%{box-shadow:0 0 20px var(--pink-glow)} 50%{box-shadow:0 0 40px rgba(255,77,141,0.5)} }
+.idol-online { position:absolute; bottom:4px; right:4px; width:14px; height:14px; border-radius:50%; background:var(--green); border:2px solid var(--dark); }
+.idol-info { flex:1; min-width:0; }
+.idol-name { font-size:22px; font-weight:900; letter-spacing:1px; }
+.idol-stage { font-size:11px; color:var(--pink); background:rgba(255,77,141,0.15); padding:2px 8px; border-radius:20px; display:inline-block; margin:4px 0; }
+.idol-tags { font-size:11px; color:var(--text-dim); }
+.idol-stats { display:flex; gap:0; }
+.idol-stat { flex:1; text-align:center; padding:12px 0; border-top:1px solid var(--border); }
+.idol-stat-num { font-size:20px; font-weight:900; color:var(--pink); }
+.idol-stat-num.gold { color:var(--gold); }
+.idol-stat-num.blue { color:var(--blue); }
+.idol-stat-label { font-size:10px; color:var(--text-dim); margin-top:2px; }
+.idol-stat + .idol-stat { border-left:1px solid var(--border); }
+
+/* mood bar */
+.mood-bar-wrap { padding:12px 16px 16px; border-top:1px solid var(--border); }
+.mood-label { font-size:11px; color:var(--text-dim); margin-bottom:6px; display:flex; justify-content:space-between; }
+.mood-bar { height:6px; background:rgba(255,255,255,0.1); border-radius:3px; overflow:hidden; }
+.mood-fill { height:100%; border-radius:3px; transition:width 1s ease; }
+
+/* quick actions */
+.quick-actions { display:grid; grid-template-columns:repeat(4,1fr); gap:10px; padding:12px 16px; }
+.qa-btn {
+  display:flex; flex-direction:column; align-items:center; gap:6px;
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:12px 4px; cursor:pointer; transition:all 0.2s; text-decoration:none;
+}
+.qa-btn:active { transform:scale(0.93); background:var(--card-hover); }
+.qa-icon { font-size:22px; }
+.qa-label { font-size:10px; color:var(--text-dim); }
+.qa-btn.hot { border-color:rgba(255,77,141,0.4); background:rgba(255,77,141,0.07); }
+.qa-btn.hot .qa-label { color:var(--pink); }
+
+/* section title */
+.section-title { font-size:13px; font-weight:700; color:var(--text-dim); letter-spacing:1px; text-transform:uppercase; padding:4px 16px 8px; }
+
+/* event feed */
+.event-card {
+  margin:0 16px 10px;
+  background:var(--card); border:1px solid var(--border); border-radius:14px;
+  padding:14px; cursor:pointer; transition:all 0.2s;
+  display:flex; gap:12px; align-items:flex-start;
+}
+.event-card:active { background:var(--card-hover); transform:scale(0.98); }
+.event-emoji { font-size:28px; flex-shrink:0; margin-top:2px; }
+.event-body { flex:1; min-width:0; }
+.event-title { font-size:14px; font-weight:600; margin-bottom:3px; }
+.event-desc { font-size:12px; color:var(--text-dim); line-height:1.5; }
+.event-time { font-size:10px; color:var(--text-dim); margin-top:6px; }
+.event-tag {
+  display:inline-block; font-size:10px; padding:2px 7px; border-radius:20px; margin-right:4px; margin-top:4px;
+}
+.tag-red { background:rgba(255,59,92,0.2); color:var(--red); }
+.tag-pink { background:rgba(255,77,141,0.15); color:var(--pink); }
+.tag-gold { background:rgba(244,196,48,0.15); color:var(--gold); }
+.tag-blue { background:rgba(77,172,255,0.15); color:var(--blue); }
+.tag-purple { background:rgba(155,93,229,0.2); color:var(--purple); }
+.tag-green { background:rgba(46,204,113,0.15); color:var(--green); }
+
+/* ============ ABILITY PAGE ============ */
+.ability-ring-wrap { display:flex; justify-content:center; padding:24px 0 8px; }
+.ability-bars { padding:0 16px; }
+.ab-row { margin-bottom:14px; }
+.ab-header { display:flex; justify-content:space-between; margin-bottom:6px; }
+.ab-name { font-size:13px; font-weight:600; }
+.ab-val { font-size:13px; font-weight:700; }
+.ab-bar { height:8px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden; }
+.ab-fill { height:100%; border-radius:4px; transition:width 1.2s cubic-bezier(.25,.8,.25,1); }
+
+.growth-log { padding:0 16px; }
+.growth-item { display:flex; gap:12px; padding:10px 0; border-bottom:1px solid var(--border); align-items:center; }
+.growth-dot { width:8px; height:8px; border-radius:50%; flex-shrink:0; margin-top:3px; }
+.growth-text { font-size:13px; }
+.growth-time { font-size:11px; color:var(--text-dim); }
+
+/* ============ SCHEDULE PAGE ============ */
+.schedule-card {
+  margin:0 16px 10px;
+  border-radius:16px; overflow:hidden; border:1px solid var(--border); cursor:pointer;
+  transition:transform 0.2s;
+}
+.schedule-card:active { transform:scale(0.98); }
+.sc-header { padding:14px 16px 12px; display:flex; justify-content:space-between; align-items:flex-start; }
+.sc-title { font-size:15px; font-weight:700; }
+.sc-time { font-size:11px; color:var(--text-dim); margin-top:3px; }
+.sc-status { font-size:11px; padding:3px 9px; border-radius:20px; flex-shrink:0; }
+.sc-body { padding:0 16px 14px; font-size:12px; color:var(--text-dim); line-height:1.6; }
+.sc-effect { display:flex; gap:8px; flex-wrap:wrap; padding:10px 16px 14px; border-top:1px solid var(--border); }
+.sc-eff { font-size:11px; padding:3px 8px; border-radius:20px; }
+
+.choose-btn {
+  display:block; width:calc(100% - 32px); margin:0 16px 10px;
+  background: linear-gradient(135deg, var(--pink), var(--purple));
+  color:#fff; border:none; border-radius:14px; padding:14px;
+  font-size:15px; font-weight:700; cursor:pointer; text-align:center;
+  font-family:'Noto Sans SC',sans-serif;
+  transition:all 0.2s; box-shadow:0 4px 20px rgba(255,77,141,0.3);
+}
+.choose-btn:active { transform:scale(0.97); }
+
+/* ============ HOT SEARCH PAGE ============ */
+.hot-item {
+  display:flex; align-items:center; gap:12px; padding:12px 16px;
+  border-bottom:1px solid var(--border); cursor:pointer; transition:background 0.2s;
+}
+.hot-item:active { background:rgba(255,255,255,0.03); }
+.hot-rank { width:22px; font-size:13px; font-weight:900; text-align:center; flex-shrink:0; }
+.hot-rank.top { color:var(--red); }
+.hot-rank.mid { color:var(--pink); }
+.hot-body { flex:1; min-width:0; }
+.hot-text { font-size:14px; font-weight:500; }
+.hot-heat { font-size:11px; color:var(--text-dim); margin-top:2px; }
+.hot-badge { font-size:10px; padding:2px 7px; border-radius:20px; flex-shrink:0; }
+
+.participate-wrap { padding:12px 16px; background:var(--dark2); border-top:1px solid var(--border); position:sticky; bottom:70px; }
+.participate-title { font-size:12px; color:var(--text-dim); margin-bottom:10px; }
+.participate-btns { display:flex; gap:8px; flex-wrap:wrap; }
+.p-btn {
+  flex:1; min-width:calc(50% - 4px); padding:11px 8px;
+  background:var(--card); border:1px solid var(--border); border-radius:12px;
+  font-size:12px; color:var(--text); cursor:pointer; text-align:center;
+  transition:all 0.2s; font-family:'Noto Sans SC',sans-serif;
+}
+.p-btn:active { transform:scale(0.95); }
+.p-btn.pink { background:rgba(255,77,141,0.15); border-color:rgba(255,77,141,0.4); color:var(--pink); }
+.p-btn.red { background:rgba(255,59,92,0.15); border-color:rgba(255,59,92,0.4); color:var(--red); }
+
+/* ============ INBOX PAGE ============ */
+.msg-list { padding:0; }
+.msg-item {
+  display:flex; gap:12px; padding:14px 16px; border-bottom:1px solid var(--border);
+  cursor:pointer; transition:background 0.2s; position:relative;
+}
+.msg-item:active { background:rgba(255,255,255,0.03); }
+.msg-item.unread::after {
+  content:''; position:absolute; left:10px; top:50%; transform:translateY(-50%);
+  width:6px; height:6px; border-radius:50%; background:var(--pink);
+}
+.msg-avatar { width:46px; height:46px; border-radius:50%; flex-shrink:0; display:flex; align-items:center; justify-content:center; font-size:20px; }
+.msg-body { flex:1; min-width:0; }
+.msg-name { font-size:14px; font-weight:600; display:flex; justify-content:space-between; }
+.msg-time { font-size:11px; color:var(--text-dim); font-weight:400; }
+.msg-preview { font-size:12px; color:var(--text-dim); margin-top:3px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.msg-from-idol { background:rgba(255,77,141,0.1); border-left:3px solid var(--pink); }
+
+/* chat view */
+#chat-view {
+  position:fixed; inset:0; background:var(--dark); z-index:200;
+  display:flex; flex-direction:column; transform:translateX(100%); transition:transform 0.35s cubic-bezier(.4,0,.2,1);
+  max-width:430px; left:50%; margin-left:-215px;
+}
+@media(max-width:430px){#chat-view{left:0;margin-left:0;}}
+#chat-view.open { transform:translateX(0); }
+.chat-header {
+  padding:12px 16px; display:flex; align-items:center; gap:12px;
+  background:var(--dark2); border-bottom:1px solid var(--border);
+  position:sticky; top:0; z-index:10;
+}
+.chat-back { font-size:24px; cursor:pointer; padding:4px; }
+.chat-avatar { width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--purple)); display:flex;align-items:center;justify-content:center;font-size:18px; }
+.chat-name { font-size:16px; font-weight:700; }
+.chat-status { font-size:11px; color:var(--green); }
+.chat-messages { flex:1; overflow-y:auto; padding:16px; display:flex; flex-direction:column; gap:12px; }
+.bubble-wrap { display:flex; gap:8px; align-items:flex-end; }
+.bubble-wrap.user { flex-direction:row-reverse; }
+.bubble {
+  max-width:75%; padding:10px 14px; border-radius:18px;
+  font-size:14px; line-height:1.5; word-break:break-word;
+}
+.bubble.idol { background:var(--dark3); border-bottom-left-radius:4px; }
+.bubble.user { background:linear-gradient(135deg,var(--pink),var(--purple)); border-bottom-right-radius:4px; color:#fff; }
+.bubble-time { font-size:10px; color:var(--text-dim); }
+.chat-input-wrap {
+  padding:10px 12px; background:var(--dark2); border-top:1px solid var(--border);
+  display:flex; gap:8px; align-items:center;
+}
+.chat-input {
+  flex:1; background:var(--dark3); border:1px solid var(--border); border-radius:24px;
+  padding:10px 16px; color:var(--text); font-size:14px; outline:none;
+  font-family:'Noto Sans SC',sans-serif;
+}
+.chat-send {
+  width:40px; height:40px; border-radius:50%; background:linear-gradient(135deg,var(--pink),var(--purple));
+  border:none; cursor:pointer; font-size:18px; display:flex; align-items:center; justify-content:center;
+  transition:transform 0.2s;
+}
+.chat-send:active { transform:scale(0.9); }
+.typing-indicator { display:flex; gap:4px; padding:6px 10px; }
+.typing-dot { width:7px; height:7px; border-radius:50%; background:var(--text-dim); animation:typingDot 1.2s infinite; }
+.typing-dot:nth-child(2){animation-delay:.2s}
+.typing-dot:nth-child(3){animation-delay:.4s}
+@keyframes typingDot{0%,80%,100%{transform:scale(0.6);opacity:0.4}40%{transform:scale(1);opacity:1}}
+
+/* ============ SCANDAL/BLACKLORE ============ */
+.scandal-card {
+  margin:0 16px 12px;
+  border-radius:16px; border:1px solid rgba(255,59,92,0.3);
+  background:rgba(255,59,92,0.06); overflow:hidden; cursor:pointer;
+  transition:transform 0.2s;
+}
+.scandal-card:active { transform:scale(0.98); }
+.scandal-header { padding:14px 16px 10px; display:flex; justify-content:space-between; align-items:center; }
+.scandal-title { font-size:15px; font-weight:700; color:#fff; }
+.scandal-hot { font-size:11px; color:var(--red); font-weight:700; }
+.scandal-body { padding:0 16px 14px; font-size:12px; color:var(--text-dim); line-height:1.6; }
+.scandal-choices { display:flex; gap:8px; padding:10px 16px 14px; border-top:1px solid rgba(255,59,92,0.2); }
+.sc-choice {
+  flex:1; padding:10px; border-radius:10px; border:1px solid var(--border);
+  background:var(--dark3); font-size:12px; text-align:center; cursor:pointer;
+  transition:all 0.2s; font-family:'Noto Sans SC',sans-serif; color:var(--text);
+}
+.sc-choice.red { border-color:rgba(255,59,92,0.5); color:var(--red); }
+.sc-choice.pink { border-color:rgba(255,77,141,0.5); color:var(--pink); }
+.sc-choice:active { transform:scale(0.95); }
+
+/* ============ GACHA ============ */
+.gacha-banner {
+  margin:16px 16px 12px;
+  border-radius:20px; overflow:hidden; position:relative;
+  background: linear-gradient(135deg, #1a0a2e, #2d1f3d);
+  border:1px solid rgba(244,196,48,0.3); cursor:pointer;
+}
+.gacha-banner-bg { position:absolute; inset:0; background:radial-gradient(ellipse at 50% 0%, rgba(244,196,48,0.2),transparent 70%); }
+.gacha-banner-content { position:relative; padding:24px 20px; text-align:center; }
+.gacha-title { font-family:'Playfair Display',serif; font-size:26px; color:var(--gold); }
+.gacha-sub { font-size:12px; color:rgba(244,196,48,0.7); margin-top:4px; letter-spacing:2px; }
+.gacha-btn {
+  margin-top:16px; display:inline-block; padding:12px 32px;
+  background:linear-gradient(135deg,var(--gold),#E8A020);
+  color:#1a0a2e; font-size:15px; font-weight:900; border-radius:30px;
+  border:none; cursor:pointer; font-family:'Noto Sans SC',sans-serif;
+  box-shadow:0 4px 20px rgba(244,196,48,0.4); transition:all 0.2s;
+}
+.gacha-btn:active { transform:scale(0.96); }
+.gacha-cards { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; padding:0 16px 12px; }
+.gacha-card {
+  border-radius:12px; overflow:hidden; aspect-ratio:2/3; position:relative; cursor:pointer;
+  border:1px solid var(--border); background:var(--dark3);
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  transition:transform 0.2s;
+}
+.gacha-card:active { transform:scale(0.95); }
+.gacha-card-emoji { font-size:32px; }
+.gacha-card-rarity { position:absolute; top:6px; right:6px; font-size:10px; font-weight:700; padding:2px 6px; border-radius:20px; }
+.gacha-card-name { font-size:11px; margin-top:8px; text-align:center; padding:0 6px; }
+.rarity-ssr { background:rgba(244,196,48,0.2); color:var(--gold); border:1px solid rgba(244,196,48,0.4); }
+.rarity-sr { background:rgba(155,93,229,0.2); color:var(--purple); border:1px solid rgba(155,93,229,0.4); }
+.rarity-r { background:rgba(77,172,255,0.15); color:var(--blue); border:1px solid rgba(77,172,255,0.3); }
+
+/* modal */
+.modal-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:300;
+  display:flex; align-items:flex-end; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.3s;
+}
+.modal-overlay.open { opacity:1; pointer-events:all; }
+.modal {
+  width:100%; max-width:430px; background:var(--dark2);
+  border-radius:24px 24px 0 0; padding:24px 20px;
+  transform:translateY(100%); transition:transform 0.35s cubic-bezier(.4,0,.2,1);
+  max-height:85vh; overflow-y:auto;
+}
+.modal-overlay.open .modal { transform:translateY(0); }
+.modal-handle { width:40px; height:4px; background:rgba(255,255,255,0.15); border-radius:2px; margin:0 auto 20px; }
+.modal-title { font-size:20px; font-weight:900; margin-bottom:6px; }
+.modal-desc { font-size:13px; color:var(--text-dim); line-height:1.6; margin-bottom:20px; }
+.modal-choices { display:flex; flex-direction:column; gap:10px; }
+.modal-choice {
+  padding:14px 16px; border-radius:14px; border:1px solid var(--border);
+  background:var(--dark3); cursor:pointer; font-size:14px; transition:all 0.2s;
+  font-family:'Noto Sans SC',sans-serif; color:var(--text); text-align:left;
+}
+.modal-choice:active { transform:scale(0.98); }
+.modal-choice.pink { border-color:rgba(255,77,141,0.4); }
+.modal-choice.red { border-color:rgba(255,59,92,0.4); }
+.modal-close { margin-top:16px; width:100%; padding:13px; background:rgba(255,255,255,0.05); border:1px solid var(--border); border-radius:14px; color:var(--text-dim); font-size:14px; cursor:pointer; font-family:'Noto Sans SC',sans-serif; }
+
+/* toast */
+#toast {
+  position:fixed; top:80px; left:50%; transform:translateX(-50%) translateY(-20px);
+  background:var(--dark2); border:1px solid var(--border); border-radius:24px;
+  padding:10px 20px; font-size:13px; z-index:500;
+  opacity:0; transition:all 0.3s; pointer-events:none; white-space:nowrap;
+}
+#toast.show { opacity:1; transform:translateX(-50%) translateY(0); }
+
+/* notification */
+.notif-popup {
+  position:fixed; top:16px; left:50%; transform:translateX(-50%);
+  background:var(--dark2); border:1px solid var(--border); border-radius:16px;
+  padding:12px 16px; max-width:360px; width:calc(100% - 32px); z-index:400;
+  display:flex; gap:12px; align-items:center;
+  opacity:0; transform:translateX(-50%) translateY(-80px); transition:all 0.4s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;
+}
+.notif-popup.show { opacity:1; transform:translateX(-50%) translateY(0); }
+.notif-icon { font-size:28px; flex-shrink:0; }
+.notif-text { flex:1; }
+.notif-title { font-size:13px; font-weight:700; }
+.notif-body { font-size:12px; color:var(--text-dim); margin-top:2px; }
+
+/* gacha result */
+#gacha-result {
+  position:fixed; inset:0; background:rgba(0,0,0,0.92); z-index:400;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  opacity:0; pointer-events:none; transition:opacity 0.4s;
+}
+#gacha-result.open { opacity:1; pointer-events:all; }
+.gacha-result-card {
+  width:220px; height:330px; border-radius:20px;
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  position:relative; overflow:hidden; margin-bottom:24px;
+}
+.gacha-result-shine {
+  position:absolute; inset:0;
+  background:linear-gradient(135deg, transparent 30%, rgba(255,255,255,0.15) 50%, transparent 70%);
+  animation:shine 2s ease infinite;
+}
+@keyframes shine{0%{transform:translateX(-100%)} 100%{transform:translateX(100%)}}
+.gacha-result-emoji { font-size:64px; z-index:1; }
+.gacha-result-rarity { font-size:18px; font-weight:900; z-index:1; margin-top:12px; }
+.gacha-result-name { font-size:14px; color:rgba(255,255,255,0.8); z-index:1; margin-top:6px; text-align:center; padding:0 16px; }
+.gacha-confirm-btn {
+  padding:14px 48px; background:linear-gradient(135deg,var(--pink),var(--purple));
+  border:none; border-radius:30px; color:#fff; font-size:16px; font-weight:700;
+  cursor:pointer; font-family:'Noto Sans SC',sans-serif;
+  box-shadow:0 4px 20px rgba(255,77,141,0.4);
+}
+
+/* progress bar */
+.prog-wrap { padding:12px 16px; }
+.prog-label { display:flex; justify-content:space-between; font-size:12px; color:var(--text-dim); margin-bottom:6px; }
+.prog-bar { height:10px; background:rgba(255,255,255,0.08); border-radius:5px; overflow:hidden; }
+.prog-fill { height:100%; border-radius:5px; background:linear-gradient(90deg,var(--pink),var(--purple)); transition:width 1s ease; }
+
+/* fan certificate */
+.cert-card {
+  margin:16px; border-radius:20px; overflow:hidden;
+  background:linear-gradient(135deg,#1a0a2e,#2d1f3d);
+  border:1px solid rgba(244,196,48,0.4); text-align:center; padding:24px 20px;
+}
+.cert-title { font-family:'Playfair Display',serif; font-size:20px; color:var(--gold); }
+.cert-name-display { font-size:28px; font-weight:900; margin:12px 0 4px; }
+.cert-fan-name { font-size:14px; color:var(--text-dim); }
+.cert-badge { display:inline-block; margin:12px auto; background:rgba(244,196,48,0.15); border:1px solid rgba(244,196,48,0.4); border-radius:20px; padding:6px 16px; font-size:13px; color:var(--gold); }
+.cert-number { font-size:11px; color:var(--text-dim); margin-top:8px; letter-spacing:2px; }
+
+/* scroll fix */
+::-webkit-scrollbar { display:none; }
+
+/* animations */
+@keyframes fadeInUp { from{opacity:0;transform:translateY(20px)} to{opacity:1;transform:translateY(0)} }
+.fade-in { animation:fadeInUp 0.4s ease forwards; }
+.fade-in-delay-1 { animation-delay:0.1s; opacity:0; animation-fill-mode:forwards; }
+.fade-in-delay-2 { animation-delay:0.2s; opacity:0; animation-fill-mode:forwards; }
+.fade-in-delay-3 { animation-delay:0.3s; opacity:0; animation-fill-mode:forwards; }
+
+/* cp page */
+.cp-card {
+  margin:0 16px 12px; border-radius:16px; border:1px solid rgba(155,93,229,0.3);
+  background:rgba(155,93,229,0.06); overflow:hidden; padding:16px; cursor:pointer;
+  transition:transform 0.2s;
+}
+.cp-card:active { transform:scale(0.98); }
+.cp-pair { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
+.cp-ava { width:52px; height:52px; border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:22px; }
+.cp-heart { font-size:20px; flex:1; text-align:center; }
+.cp-name { font-size:15px; font-weight:700; margin-bottom:4px; }
+.cp-tag { font-size:11px; color:var(--purple); }
+.cp-meter { height:8px; background:rgba(255,255,255,0.08); border-radius:4px; overflow:hidden; margin-bottom:8px; }
+.cp-fill { height:100%; background:linear-gradient(90deg,var(--pink),var(--purple)); border-radius:4px; }
+.cp-stats { display:flex; gap:16px; font-size:11px; color:var(--text-dim); }
+
+/* live page */
+.live-banner {
+  margin:16px; border-radius:20px; overflow:hidden; position:relative;
+  background:linear-gradient(135deg,#0D0A14,#1a0a2e);
+  border:2px solid var(--red); cursor:pointer;
+}
+.live-badge { position:absolute; top:12px; left:12px; background:var(--red); color:#fff; font-size:11px; font-weight:700; padding:4px 10px; border-radius:20px; display:flex; align-items:center; gap:4px; }
+.live-dot { width:6px; height:6px; border-radius:50%; background:#fff; animation:blink 1s infinite; }
+@keyframes blink{0%,100%{opacity:1} 50%{opacity:0}}
+.live-content { padding:48px 20px 24px; text-align:center; }
+.live-title { font-size:22px; font-weight:900; }
+.live-viewers { font-size:12px; color:var(--text-dim); margin-top:4px; }
+.live-join-btn {
+  margin-top:16px; display:inline-block; padding:12px 40px;
+  background:linear-gradient(135deg,var(--red),#FF6B35);
+  color:#fff; border:none; border-radius:30px; font-size:15px; font-weight:700;
+  cursor:pointer; font-family:'Noto Sans SC',sans-serif;
+  box-shadow:0 4px 20px rgba(255,59,92,0.4); transition:transform 0.2s;
+}
+.live-join-btn:active { transform:scale(0.96); }
+
+/* timeline */
+.timeline { padding:0 16px; }
+.tl-item { display:flex; gap:16px; margin-bottom:20px; }
+.tl-left { display:flex; flex-direction:column; align-items:center; width:40px; flex-shrink:0; }
+.tl-dot { width:14px; height:14px; border-radius:50%; border:2px solid var(--pink); background:var(--dark); flex-shrink:0; }
+.tl-dot.filled { background:var(--pink); }
+.tl-line { flex:1; width:2px; background:var(--border); margin-top:4px; }
+.tl-content { flex:1; padding-bottom:4px; }
+.tl-date { font-size:11px; color:var(--text-dim); margin-bottom:4px; }
+.tl-text { font-size:13px; line-height:1.6; }
+.tl-event { font-size:13px; font-weight:600; }
+
+/* journal */
+.journal-entry {
+  margin:0 16px 12px; border-radius:14px; border:1px solid var(--border);
+  background:var(--card); padding:16px; cursor:pointer; transition:background 0.2s;
+}
+.journal-entry:active { background:var(--card-hover); }
+.journal-date { font-size:11px; color:var(--text-dim); margin-bottom:8px; }
+.journal-mood { font-size:13px; margin-bottom:6px; }
+.journal-text { font-size:13px; color:var(--text); line-height:1.7; }
+.journal-lock { text-align:center; font-size:28px; margin:20px 0; }
+.journal-locked-text { text-align:center; font-size:13px; color:var(--text-dim); }
+
+/* stats page */
+.stats-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; padding:0 16px 12px; }
+.stats-box { background:var(--card); border:1px solid var(--border); border-radius:14px; padding:16px; }
+.stats-box-num { font-size:26px; font-weight:900; }
+.stats-box-label { font-size:11px; color:var(--text-dim); margin-top:3px; }
+
+</style>
+</head>
+<body>
+
+<!-- LOGIN PAGE -->
+<div id="login">
+  <div class="login-title">IDOL UNIVERSE</div>
+  <div class="login-sub">请输入密码进入游戏</div>
+  <div class="passcode-dots">
+    <div class="pass-dot" id="d1"></div>
+    <div class="pass-dot" id="d2"></div>
+    <div class="pass-dot" id="d3"></div>
+    <div class="pass-dot" id="d4"></div>
+  </div>
+  <div class="pad">
+    <div class="pad-key" onclick="inputNum(1)">1</div>
+    <div class="pad-key" onclick="inputNum(2)">2</div>
+    <div class="pad-key" onclick="inputNum(3)">3</div>
+    <div class="pad-key" onclick="inputNum(4)">4</div>
+    <div class="pad-key" onclick="inputNum(5)">5</div>
+    <div class="pad-key" onclick="inputNum(6)">6</div>
+    <div class="pad-key" onclick="inputNum(7)">7</div>
+    <div class="pad-key" onclick="inputNum(8)">8</div>
+    <div class="pad-key" onclick="inputNum(9)">9</div>
+    <div class="pad-key" onclick="clearPass()">⌫</div>
+    <div class="pad-key" onclick="inputNum(0)">0</div>
+  </div>
+</div>
+
+<!-- SPLASH -->
+<div id="splash">
+  <div class="splash-star">⭐</div>
+  <div class="splash-title">IDOL UNIVERSE</div>
+  <div class="splash-sub">AI 爱豆宇宙模拟器</div>
+  <div class="splash-bar"><div class="splash-bar-fill"></div></div>
+</div>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<!-- NOTIFICATION POPUP -->
+<div class="notif-popup" id="notif-popup">
+  <div class="notif-icon" id="notif-icon">💬</div>
+  <div class="notif-text">
+    <div class="notif-title" id="notif-title">君渡</div>
+    <div class="notif-body" id="notif-body">你在干嘛？想你了...</div>
+  </div>
+</div>
+
+<!-- GACHA RESULT -->
+<div id="gacha-result">
+  <div class="gacha-result-card" id="gacha-result-card">
+    <div class="gacha-result-shine"></div>
+    <div class="gacha-result-emoji" id="gacha-result-emoji">🌟</div>
+    <div class="gacha-result-rarity" id="gacha-result-rarity">SSR</div>
+    <div class="gacha-result-name" id="gacha-result-name">限定·深夜自拍</div>
+  </div>
+  <button class="gacha-confirm-btn" onclick="closeGachaResult()">收入图鉴 ✨</button>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">黑料曝光</div>
+    <div class="modal-desc" id="modal-desc">事件详情...</div>
+    <div class="modal-choices" id="modal-choices"></div>
+    <button class="modal-close" onclick="closeModal()">关闭</button>
+  </div>
+</div>
+
+<!-- CHAT VIEW -->
+<div id="chat-view">
+  <div class="chat-header">
+    <div class="chat-back" onclick="closeChat()">‹</div>
+    <div class="chat-avatar" id="chat-header-avatar">⭐</div>
+    <div>
+      <div class="chat-name" id="chat-header-name">君渡</div>
+      <div class="chat-status" id="chat-header-status">● 在线</div>
+    </div>
+  </div>
+  <div class="chat-messages" id="chat-messages"></div>
+  <div class="chat-input-wrap">
+    <input class="chat-input" id="chat-input" placeholder="发消息给他..." onkeydown="if(event.key==='Enter')sendMessage()">
+    <button class="chat-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<!-- MAIN APP -->
+<div id="app">
+
+  <!-- HOME PAGE -->
+  <div class="page active" id="page-home">
+    <div class="page-header">
+      <div>
+        <div class="page-title">工作台</div>
+        <div class="page-subtitle">第1年 · 2月上旬</div>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <span style="font-size:12px;color:var(--pink);background:rgba(255,77,141,0.1);padding:4px 10px;border-radius:20px;">练习生</span>
+      </div>
+    </div>
+
+    <div class="idol-hero fade-in">
+      <div class="idol-hero-bg"></div>
+      <div class="idol-hero-content">
+        <div class="idol-avatar-wrap">
+          <div class="idol-avatar">⭐</div>
+          <div class="idol-online"></div>
+        </div>
+        <div class="idol-info">
+          <div class="idol-name">君渡</div>
+          <div class="idol-stage">练习生</div>
+          <div class="idol-tags">清纯系 · 全能 · 异性恋</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:6px">粉丝名：<span style="color:var(--pink)">玉米粥</span></div>
+        </div>
+      </div>
+      <div class="idol-stats">
+        <div class="idol-stat">
+          <div class="idol-stat-num" id="stat-fans">238万</div>
+          <div class="idol-stat-label">粉丝</div>
+        </div>
+        <div class="idol-stat">
+          <div class="idol-stat-num gold" id="stat-pop">502万</div>
+          <div class="idol-stat-label">人气</div>
+        </div>
+        <div class="idol-stat">
+          <div class="idol-stat-num blue" id="stat-hot">87</div>
+          <div class="idol-stat-label">热度</div>
+        </div>
+        <div class="idol-stat">
+          <div class="idol-stat-num" style="color:var(--red)" id="stat-black">0.0万</div>
+          <div class="idol-stat-label">黑粉</div>
+        </div>
+      </div>
+      <div class="mood-bar-wrap">
+        <div class="mood-label">
+          <span>今日心情</span>
+          <span id="mood-text">😊 开心 78%</span>
+        </div>
+        <div class="mood-bar">
+          <div class="mood-fill" id="mood-fill" style="width:78%;background:linear-gradient(90deg,var(--pink),var(--gold))"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="quick-actions fade-in fade-in-delay-1">
+      <div class="qa-btn" onclick="openChat('idol')">
+        <div class="qa-icon">💬</div>
+        <div class="qa-label">私联</div>
+      </div>
+      <div class="qa-btn hot" onclick="switchPage('hot')">
+        <div class="qa-icon">🔥</div>
+        <div class="qa-label">热搜</div>
+      </div>
+      <div class="qa-btn" onclick="switchPage('gacha')">
+        <div class="qa-icon">🎴</div>
+        <div class="qa-label">抽卡</div>
+      </div>
+      <div class="qa-btn" onclick="switchPage('live')">
+        <div class="qa-icon">📡</div>
+        <div class="qa-label">直播</div>
+      </div>
+      <div class="qa-btn" onclick="switchPage('cp')">
+        <div class="qa-icon">💜</div>
+        <div class="qa-label">CP</div>
+      </div>
+      <div class="qa-btn" onclick="switchPage('schedule')">
+        <div class="qa-icon">📅</div>
+        <div class="qa-label">行程</div>
+      </div>
+      <div class="qa-btn" onclick="switchPage('ability')">
+        <div class="qa-icon">⚡</div>
+        <div class="qa-label">能力</div>
+      </div>
+      <div class="qa-btn" onclick="switchPage('journal')">
+        <div class="qa-icon">📖</div>
+        <div class="qa-label">日记</div>
+      </div>
+    </div>
+
+    <div class="cert-card fade-in fade-in-delay-2">
+      <div class="cert-title">真爱粉证书</div>
+      <div class="cert-name-display">君渡</div>
+      <div class="cert-fan-name">粉丝：玉米粥</div>
+      <div class="cert-badge">🏆 初代粉 · 一推认证</div>
+      <div class="cert-number">No. 000847 · 2026/02/01</div>
+    </div>
+
+    <div class="section-title fade-in fade-in-delay-2">最新动态</div>
+
+    <div class="event-card fade-in fade-in-delay-2" onclick="showModal('半夜上线','凌晨2:47，君渡突然出现在超话，发了一条「睡不着」。粉丝们炸了锅，控评区秒满。','粉圈行动',['💬 冲去评论区留言', '📸 截图保存珍藏', '🔇 当没看见，等他睡觉', '😱 发微博扩散'])">
+      <div class="event-emoji">🌙</div>
+      <div class="event-body">
+        <div class="event-title">君渡深夜上线</div>
+        <div class="event-desc">凌晨2:47，超话突然出现他的身影，发了一条「睡不着」...</div>
+        <div>
+          <span class="event-tag tag-pink">深夜</span>
+          <span class="event-tag tag-gold">上热搜</span>
+        </div>
+        <div class="event-time">2分钟前</div>
+      </div>
+    </div>
+
+    <div class="event-card fade-in fade-in-delay-3" onclick="showModal('绯闻曝光！','狗仔曝光君渡与某位女艺人在某餐厅共进晚餐，同行还有工作人员。照片在网上迅速扩散，黑粉趁机攻击，粉丝们沸腾了...','你的态度',['💪 力挺：工作饭局很正常！', '🥺 吃醋：我嫉妒了，但还是爱他', '🔍 扒皮：调查是不是真的', '💔 脱粉：承受不住，选择放手'])">
+      <div class="event-emoji">📸</div>
+      <div class="event-body">
+        <div class="event-title">绯闻照片流出</div>
+        <div class="event-desc">狗仔拍到君渡与神秘女生共进晚餐，饭圈震动...</div>
+        <div>
+          <span class="event-tag tag-red">黑料</span>
+          <span class="event-tag tag-pink">绯闻</span>
+        </div>
+        <div class="event-time">1小时前</div>
+      </div>
+    </div>
+
+    <div class="event-card" onclick="showModal('新专辑计划','公司宣布君渡将在3个月后发布首张个人专辑《渡口》，目前已进入录制阶段。作为粉丝，你要做什么？','粉丝行动',['🎵 预购支持，全款拿下', '📊 联系站姐做数据', '🎨 帮他做应援物料', '📢 扩散宣传给更多人看'])">
+      <div class="event-emoji">🎵</div>
+      <div class="event-body">
+        <div class="event-title">官宣新专辑《渡口》</div>
+        <div class="event-desc">3个月后发行，录制进行中，这是他的第一张个人专辑...</div>
+        <div>
+          <span class="event-tag tag-blue">专辑</span>
+          <span class="event-tag tag-green">官宣</span>
+        </div>
+        <div class="event-time">3小时前</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABILITY PAGE -->
+  <div class="page" id="page-ability">
+    <div class="page-header">
+      <div>
+        <div class="page-title">能力面板</div>
+        <div class="page-subtitle">综合评分 · 持续成长中</div>
+      </div>
+    </div>
+
+    <div class="card fade-in" style="text-align:center;margin-top:8px">
+      <div style="font-size:48px;margin-bottom:8px">⭐</div>
+      <div style="font-size:28px;font-weight:900;">综合 <span style="color:var(--gold)">6.2</span></div>
+      <div style="font-size:12px;color:var(--text-dim);margin-top:4px">全韩练习生 Top 15%</div>
+    </div>
+
+    <div class="ability-bars fade-in fade-in-delay-1">
+      <div class="ab-row">
+        <div class="ab-header"><div class="ab-name">🎤 唱</div><div class="ab-val" style="color:#FF6B9D">7.2</div></div>
+        <div class="ab-bar"><div class="ab-fill" style="width:72%;background:linear-gradient(90deg,#FF4D8D,#FF6B9D)"></div></div>
+      </div>
+      <div class="ab-row">
+        <div class="ab-header"><div class="ab-name">💃 跳</div><div class="ab-val" style="color:#4DACFF">6.5</div></div>
+        <div class="ab-bar"><div class="ab-fill" style="width:65%;background:linear-gradient(90deg,#4DACFF,#7EC8FF)"></div></div>
+      </div>
+      <div class="ab-row">
+        <div class="ab-header"><div class="ab-name">🎤 说唱</div><div class="ab-val" style="color:#9B5DE5">6.5</div></div>
+        <div class="ab-bar"><div class="ab-fill" style="width:65%;background:linear-gradient(90deg,#9B5DE5,#B87FFF)"></div></div>
+      </div>
+      <div class="ab-row">
+        <div class="ab-header"><div class="ab-name">✨ 时尚</div><div class="ab-val" style="color:#F4C430">5.0</div></div>
+        <div class="ab-bar"><div class="ab-fill" style="width:50%;background:linear-gradient(90deg,#F4C430,#FFD700)"></div></div>
+      </div>
+      <div class="ab-row">
+        <div class="ab-header"><div class="ab-name">😊 路人缘</div><div class="ab-val" style="color:#2ECC71">6.8</div></div>
+        <div class="ab-bar"><div class="ab-fill" style="width:68%;background:linear-gradient(90deg,#2ECC71,#4AE68A)"></div></div>
+      </div>
+      <div class="ab-row">
+        <div class="ab-header"><div class="ab-name">💼 商业价值</div><div class="ab-val" style="color:var(--pink)">5.5</div></div>
+        <div class="ab-bar"><div class="ab-fill" style="width:55%;background:linear-gradient(90deg,var(--pink),var(--purple))"></div></div>
+      </div>
+    </div>
+
+    <div class="prog-wrap fade-in fade-in-delay-2">
+      <div class="prog-label"><span>💪 体力值</span><span>78 / 100</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:78%"></div></div>
+    </div>
+    <div class="prog-wrap">
+      <div class="prog-label"><span>🧠 精神状态</span><span>65 / 100</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:65%;background:linear-gradient(90deg,var(--blue),var(--purple))"></div></div>
+    </div>
+
+    <div class="section-title" style="margin-top:8px">成长记录</div>
+    <div class="growth-log fade-in fade-in-delay-3">
+      <div class="growth-item">
+        <div class="growth-dot filled" style="background:var(--pink)"></div>
+        <div style="flex:1"><div class="growth-text">完成高强度编舞课程</div><div class="growth-time">今天 · 跳舞+0.3</div></div>
+      </div>
+      <div class="growth-item">
+        <div class="growth-dot filled" style="background:var(--gold)"></div>
+        <div style="flex:1"><div class="growth-text">参加综艺录制，路人缘大涨</div><div class="growth-time">昨天 · 路人缘+0.5</div></div>
+      </div>
+      <div class="growth-item">
+        <div class="growth-dot filled" style="background:var(--blue)"></div>
+        <div style="flex:1"><div class="growth-text">声乐老师表扬，唱功进步显著</div><div class="growth-time">3天前 · 唱+0.4</div></div>
+      </div>
+      <div class="growth-item">
+        <div class="growth-dot" style="border-color:var(--text-dim)"></div>
+        <div style="flex:1"><div class="growth-text" style="color:var(--text-dim)">熬夜录音，精神状态下降</div><div class="growth-time">上周 · 精神-8</div></div>
+      </div>
+    </div>
+
+    <button class="choose-btn" onclick="doTrain()">🏋️ 今日练习 (+技能经验)</button>
+  </div>
+
+  <!-- SCHEDULE PAGE -->
+  <div class="page" id="page-schedule">
+    <div class="page-header">
+      <div>
+        <div class="page-title">行程安排</div>
+        <div class="page-subtitle">今日任务 · 选择决定命运</div>
+      </div>
+    </div>
+
+    <div style="padding:12px 16px 0;font-size:13px;color:var(--text-dim);">⏰ 今天可选1个行程，慎重选择</div>
+
+    <div class="schedule-card fade-in" style="background:rgba(255,77,141,0.06);border-color:rgba(255,77,141,0.3)" onclick="doSchedule('打歌','今日打歌完成！','粉丝数+5000,人气+2万,疲劳+20')">
+      <div class="sc-header">
+        <div>
+          <div class="sc-title">🎤 音乐节目打歌</div>
+          <div class="sc-time">KBS · 下午3:00</div>
+        </div>
+        <div class="sc-status tag-pink">推荐</div>
+      </div>
+      <div class="sc-body">登上知名音乐节目舞台，曝光度极高，粉丝专程赶到现场应援。</div>
+      <div class="sc-effect">
+        <span class="sc-eff tag-green">+粉丝5000</span>
+        <span class="sc-eff tag-gold">+人气2万</span>
+        <span class="sc-eff tag-red">-体力20</span>
+      </div>
+    </div>
+
+    <div class="schedule-card fade-in fade-in-delay-1" style="background:rgba(155,93,229,0.06);border-color:rgba(155,93,229,0.3)" onclick="doSchedule('综艺录制','综艺效果炸裂，路人好感大涨！','路人缘+0.8,粉丝+1.2万,时尚+0.2')">
+      <div class="sc-header">
+        <div>
+          <div class="sc-title">📺 综艺节目录制</div>
+          <div class="sc-time">SBS 综艺 · 全天</div>
+        </div>
+        <div class="sc-status tag-purple">高回报</div>
+      </div>
+      <div class="sc-body">参加热门综艺，展现真实性格。路人缘提升效果显著，但内容充满变数。</div>
+      <div class="sc-effect">
+        <span class="sc-eff tag-pink">+粉丝1.2万</span>
+        <span class="sc-eff tag-green">+路人缘</span>
+        <span class="sc-eff tag-red">-体力35</span>
+      </div>
+    </div>
+
+    <div class="schedule-card fade-in fade-in-delay-2" onclick="doSchedule('练习室','疯狂练习，实力肉眼可见增长！','唱+0.3,跳+0.5,精神-5')">
+      <div class="sc-header">
+        <div>
+          <div class="sc-title">💪 留守练习室</div>
+          <div class="sc-time">全天自由训练</div>
+        </div>
+        <div class="sc-status" style="background:rgba(77,172,255,0.15);color:var(--blue)">稳健</div>
+      </div>
+      <div class="sc-body">放弃曝光，专心练习。实力提升明显，但短期没有热度加成。</div>
+      <div class="sc-effect">
+        <span class="sc-eff tag-blue">+唱跳能力</span>
+        <span class="sc-eff tag-purple">+特训经验</span>
+        <span class="sc-eff tag-red">-体力15</span>
+      </div>
+    </div>
+
+    <div class="schedule-card fade-in fade-in-delay-3" style="border-color:rgba(255,59,92,0.3);background:rgba(255,59,92,0.05)" onclick="doSchedule('机场出行','机场饭拍大成功，时尚指数飙升！','时尚+1.0,粉丝+8000,CP热度+15')">
+      <div class="sc-header">
+        <div>
+          <div class="sc-title">✈️ 机场出行</div>
+          <div class="sc-time">仁川机场 · 早7:00</div>
+        </div>
+        <div class="sc-status tag-red">时尚机会</div>
+      </div>
+      <div class="sc-body">出行必被饭拍，机场look直接影响时尚评分。配合得当可能上热搜穿搭榜。</div>
+      <div class="sc-effect">
+        <span class="sc-eff tag-gold">+时尚</span>
+        <span class="sc-eff tag-pink">+粉丝8000</span>
+        <span class="sc-eff tag-purple">+CP热度</span>
+      </div>
+    </div>
+
+    <div class="section-title">本周行程</div>
+    <div class="timeline">
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot filled"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">周一</div><div class="tl-event">✅ 声乐课 · 已完成</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot filled"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">周三</div><div class="tl-event">✅ 综艺录制 · 已完成</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot" style="border-color:var(--gold)"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">今天(周五)</div><div class="tl-event tl-text" style="color:var(--gold)">🔸 待选择行程</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot"></div><div class="tl-line"></div></div>
+        <div class="tl-content"><div class="tl-date">周六</div><div class="tl-event" style="color:var(--text-dim)">📝 粉丝签售会（预定）</div></div>
+      </div>
+      <div class="tl-item">
+        <div class="tl-left"><div class="tl-dot"></div></div>
+        <div class="tl-content"><div class="tl-date">下周一</div><div class="tl-event" style="color:var(--text-dim)">🎵 专辑录制开始</div></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- HOT SEARCH PAGE -->
+  <div class="page" id="page-hot">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🔥 实时热搜</div>
+        <div class="page-subtitle">数据实时更新中</div>
+      </div>
+      <span style="font-size:11px;color:var(--red);background:rgba(255,59,92,0.1);padding:3px 8px;border-radius:20px">LIVE</span>
+    </div>
+
+    <div id="hot-list">
+      <div class="hot-item" onclick="participateHot(1,'#君渡深夜上线#')">
+        <div class="hot-rank top">1</div>
+        <div class="hot-body"><div class="hot-text">#君渡深夜上线#</div><div class="hot-heat">🔥 2847万讨论</div></div>
+        <div class="hot-badge tag-red">爆</div>
+      </div>
+      <div class="hot-item" onclick="participateHot(2,'#君渡绯闻#')">
+        <div class="hot-rank top">2</div>
+        <div class="hot-body"><div class="hot-text">#君渡绯闻#</div><div class="hot-heat">🔥 1823万讨论</div></div>
+        <div class="hot-badge tag-red">热</div>
+      </div>
+      <div class="hot-item" onclick="participateHot(3,'#君渡新专辑渡口#')">
+        <div class="hot-rank mid">3</div>
+        <div class="hot-body"><div class="hot-text">#君渡新专辑渡口#</div><div class="hot-heat">🔥 1247万讨论</div></div>
+        <div class="hot-badge tag-pink">新</div>
+      </div>
+      <div class="hot-item" onclick="participateHot(4,'#君渡机场look#')">
+        <div class="hot-rank mid">4</div>
+        <div class="hot-body"><div class="hot-text">#君渡机场look#</div><div class="hot-heat">1089万讨论</div></div>
+        <div class="hot-badge tag-gold">潮</div>
+      </div>
+      <div class="hot-item" onclick="participateHot(5,'#君渡综艺名场面#')">
+        <div class="hot-rank mid">5</div>
+        <div class="hot-body"><div class="hot-text">#君渡综艺名场面#</div><div class="hot-heat">876万讨论</div></div>
+        <div class="hot-badge tag-blue">视频</div>
+      </div>
+      <div class="hot-item" onclick="participateHot(6,'#君渡与雷诺CP#')">
+        <div class="hot-rank" style="color:var(--text-dim)">6</div>
+        <div class="hot-body"><div class="hot-text">#君渡雷诺CP#</div><div class="hot-heat">654万讨论</div></div>
+        <div class="hot-badge tag-purple">CP</div>
+      </div>
+      <div class="hot-item" onclick="participateHot(7,'#君渡签售会#')">
+        <div class="hot-rank" style="color:var(--text-dim)">7</div>
+        <div class="hot-body"><div class="hot-text">#君渡签售会#</div><div class="hot-heat">432万讨论</div></div>
+        <div class="hot-badge tag-green">活动</div>
+      </div>
+      <div class="hot-item" onclick="participateHot(8,'#君渡哭了#')">
+        <div class="hot-rank" style="color:var(--text-dim)">8</div>
+        <div class="hot-body"><div class="hot-text">#君渡哭了#</div><div class="hot-heat">389万讨论</div></div>
+        <div class="hot-badge tag-pink">情感</div>
+      </div>
+    </div>
+
+    <div class="participate-wrap">
+      <div class="participate-title">🎯 参与当前最热话题</div>
+      <div class="participate-btns">
+        <button class="p-btn pink" onclick="doAction('控评','为君渡扫楼控评，击退黑粉！人气+500')">💬 控评</button>
+        <button class="p-btn" onclick="doAction('买热搜','消耗500金币将话题推上热搜！')">📈 买热搜</button>
+        <button class="p-btn red" onclick="doAction('diss黑粉','对黑粉发动反击！但可能引发骂战')">⚡ 反黑</button>
+        <button class="p-btn" onclick="doAction('打榜','为君渡新歌打榜，冲击榜首！')">🏆 打榜</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- INBOX PAGE -->
+  <div class="page" id="page-inbox">
+    <div class="page-header">
+      <div>
+        <div class="page-title">私信</div>
+        <div class="page-subtitle">消息中心</div>
+      </div>
+    </div>
+
+    <div class="msg-list">
+      <div class="msg-item msg-from-idol unread" onclick="openChat('idol')">
+        <div class="msg-avatar" style="background:linear-gradient(135deg,var(--pink),var(--purple))">⭐</div>
+        <div class="msg-body">
+          <div class="msg-name">君渡 <span class="tag-pink event-tag">爱豆</span><div class="msg-time">02:47</div></div>
+          <div class="msg-preview">睡不着，在吗？想跟你说说话...</div>
+        </div>
+      </div>
+      <div class="msg-item unread" onclick="openChat('manager')">
+        <div class="msg-avatar" style="background:var(--dark3)">👔</div>
+        <div class="msg-body">
+          <div class="msg-name">经纪人 朴队<div class="msg-time">23:31</div></div>
+          <div class="msg-preview">练习室预约好了，下午2点请准时到</div>
+        </div>
+      </div>
+      <div class="msg-item unread" onclick="openChat('cp')">
+        <div class="msg-avatar" style="background:linear-gradient(135deg,#4DACFF,#9B5DE5)">🌊</div>
+        <div class="msg-body">
+          <div class="msg-name">雷诺 <span class="tag-purple event-tag">CP</span><div class="msg-time">21:05</div></div>
+          <div class="msg-preview">哥，你发的那条微博什么意思啊😤</div>
+        </div>
+      </div>
+      <div class="msg-item" onclick="openChat('fan')">
+        <div class="msg-avatar" style="background:var(--dark3)">🌽</div>
+        <div class="msg-body">
+          <div class="msg-name">粉丝站姐_玉米地<div class="msg-time">19:22</div></div>
+          <div class="msg-preview">今天机场的物料都整理好了，发你啦</div>
+        </div>
+      </div>
+      <div class="msg-item" onclick="openChat('ex')">
+        <div class="msg-avatar" style="background:rgba(255,59,92,0.2);color:var(--red)">👻</div>
+        <div class="msg-body">
+          <div class="msg-name">未知号码 <span class="tag-red event-tag">⚠️</span><div class="msg-time">3天前</div></div>
+          <div class="msg-preview">你以为我不知道吗</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- GACHA PAGE -->
+  <div class="page" id="page-gacha">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🎴 图鉴抽卡</div>
+        <div class="page-subtitle">限定卡池 · 保底89抽</div>
+      </div>
+      <span style="font-size:13px;color:var(--gold)">💰 2400</span>
+    </div>
+
+    <div class="gacha-banner fade-in" onclick="doGacha(1)">
+      <div class="gacha-banner-bg"></div>
+      <div class="gacha-banner-content">
+        <div class="gacha-title">✨ 限定池</div>
+        <div class="gacha-sub">深夜物语 · 君渡限定</div>
+        <button class="gacha-btn" onclick="event.stopPropagation();doGacha(1)">单抽 · 160金币</button>
+      </div>
+    </div>
+
+    <div style="display:flex;gap:10px;padding:0 16px 12px">
+      <button class="choose-btn" style="margin:0;flex:1;padding:12px 8px;font-size:13px" onclick="doGacha(10)">十连抽 · 1600金币</button>
+    </div>
+
+    <div class="section-title">已收录图鉴</div>
+    <div class="gacha-cards fade-in fade-in-delay-1">
+      <div class="gacha-card" style="background:linear-gradient(135deg,#1a0a2e,#3d1f5d)">
+        <div class="gacha-card-rarity rarity-ssr">SSR</div>
+        <div class="gacha-card-emoji">🌙</div>
+        <div class="gacha-card-name">深夜自拍</div>
+      </div>
+      <div class="gacha-card" style="background:linear-gradient(135deg,#0a1a2e,#1f2d5d)">
+        <div class="gacha-card-rarity rarity-sr">SR</div>
+        <div class="gacha-card-emoji">🎤</div>
+        <div class="gacha-card-name">舞台盛装</div>
+      </div>
+      <div class="gacha-card" style="background:linear-gradient(135deg,#0a2e1a,#1f5d3d)">
+        <div class="gacha-card-rarity rarity-sr">SR</div>
+        <div class="gacha-card-emoji">✈️</div>
+        <div class="gacha-card-name">机场随拍</div>
+      </div>
+      <div class="gacha-card" style="background:linear-gradient(135deg,#2e1a00,#3d1f00)">
+        <div class="gacha-card-rarity rarity-r">R</div>
+        <div class="gacha-card-emoji">🏋️</div>
+        <div class="gacha-card-name">练习室汗水</div>
+      </div>
+      <div class="gacha-card" style="background:var(--dark3);border:2px dashed rgba(255,255,255,0.1)">
+        <div style="font-size:28px;color:var(--text-dim)">?</div>
+        <div class="gacha-card-name" style="color:var(--text-dim)">未解锁</div>
+      </div>
+      <div class="gacha-card" style="background:var(--dark3);border:2px dashed rgba(255,255,255,0.1)">
+        <div style="font-size:28px;color:var(--text-dim)">?</div>
+        <div class="gacha-card-name" style="color:var(--text-dim)">未解锁</div>
+      </div>
+    </div>
+
+    <div class="card fade-in fade-in-delay-2">
+      <div style="font-size:13px;font-weight:700;margin-bottom:10px">🎴 当前保底进度</div>
+      <div class="prog-label" style="font-size:11px;color:var(--text-dim)"><span>距离SSR保底</span><span>23 / 89</span></div>
+      <div class="prog-bar"><div class="prog-fill" style="width:26%;background:linear-gradient(90deg,var(--gold),var(--pink))"></div></div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:8px">✨ SSR概率 1.6% · 保底必出</div>
+    </div>
+  </div>
+
+  <!-- CP PAGE -->
+  <div class="page" id="page-cp">
+    <div class="page-header">
+      <div>
+        <div class="page-title">💜 CP宇宙</div>
+        <div class="page-subtitle">磕到宇宙爆炸</div>
+      </div>
+    </div>
+
+    <div class="cp-card fade-in" onclick="showModal('君渡 × 雷诺','他们今天在练习室的互动视频火了。雷诺帮君渡捏颈椎，君渡侧头靠过去，全程互动甜到齁。CP粉冲破一百万。','你的选择',['💜 冲！再磕一集', '📸 截图保存', '😤 我不磕CP，他是我的', '📢 帮忙宣传扩散'])">
+      <div class="cp-pair">
+        <div class="cp-ava" style="background:linear-gradient(135deg,var(--pink),var(--purple))">⭐</div>
+        <div class="cp-heart">💜</div>
+        <div class="cp-ava" style="background:linear-gradient(135deg,var(--blue),var(--purple))">🌊</div>
+        <div>
+          <div class="cp-name">君渡 × 雷诺</div>
+          <div class="cp-tag">#渡诺# CP超话</div>
+        </div>
+      </div>
+      <div class="cp-meter"><div class="cp-fill" style="width:82%"></div></div>
+      <div class="cp-stats">
+        <span>CP热度: 82%</span>
+        <span>磕粉: 128万</span>
+        <span>🔥 今日上升+12%</span>
+      </div>
+    </div>
+
+    <div class="cp-card fade-in fade-in-delay-1" onclick="showModal('君渡 × 最初','前辈最初在直播中无意说出"君渡唱歌很有感情"，CP粉立刻爆发，冲上热搜。','你的选择',['😍 这对我也磕', '😮 意想不到', '😤 不行，他只配配我家渡诺', '🔍 继续深扒互动记录'])">
+      <div class="cp-pair">
+        <div class="cp-ava" style="background:linear-gradient(135deg,var(--pink),var(--gold))">⭐</div>
+        <div class="cp-heart">🌸</div>
+        <div class="cp-ava" style="background:linear-gradient(135deg,var(--gold),#E8A020)">👑</div>
+        <div>
+          <div class="cp-name">君渡 × 最初</div>
+          <div class="cp-tag">#渡初# 新兴CP</div>
+        </div>
+      </div>
+      <div class="cp-meter"><div class="cp-fill" style="width:45%;background:linear-gradient(90deg,var(--gold),var(--pink))"></div></div>
+      <div class="cp-stats">
+        <span>CP热度: 45%</span>
+        <span>磕粉: 43万</span>
+        <span>📈 快速上升中</span>
+      </div>
+    </div>
+
+    <div class="section-title">CP大战实况</div>
+    <div class="scandal-card" onclick="showModal('CP粉大战！','渡诺CP粉和渡初CP粉在超话发生激烈冲突，互相举报。超话管理员被迫介入...','站哪边？',['💜 力挺渡诺，这才是真CP！', '🌸 渡初也挺好的别撕了', '🍿 我就是个看热闹的', '✌️ 出来调解，文明讨论'])">
+      <div class="scandal-header"><div class="scandal-title">⚔️ CP粉大战实况</div><div class="hot-heat" style="color:var(--red)">🔥 热战中</div></div>
+      <div class="scandal-body">渡诺vs渡初，两边粉丝互撕，超话乱成一锅粥，快来选边站！</div>
+    </div>
+
+    <div class="section-title">解锁双人剧情</div>
+    <div class="card">
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:12px">
+        <div style="font-size:28px">🔒</div>
+        <div>
+          <div style="font-size:14px;font-weight:700">番外·练习室深夜</div>
+          <div style="font-size:12px;color:var(--text-dim)">需要CP热度达到90%</div>
+        </div>
+      </div>
+      <div class="prog-bar"><div class="prog-fill" style="width:82%;background:linear-gradient(90deg,var(--purple),var(--pink))"></div></div>
+      <div style="font-size:11px;color:var(--text-dim);margin-top:6px">距离解锁还需 8% CP热度</div>
+    </div>
+  </div>
+
+  <!-- LIVE PAGE -->
+  <div class="page" id="page-live">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📡 直播间</div>
+        <div class="page-subtitle">实时互动 · 独家陪伴</div>
+      </div>
+    </div>
+
+    <div class="live-banner fade-in" onclick="enterLive()">
+      <div class="live-badge"><div class="live-dot"></div>LIVE</div>
+      <div class="live-content">
+        <div style="font-size:40px;margin-bottom:8px">⭐</div>
+        <div class="live-title">君渡深夜说说</div>
+        <div class="live-viewers">👥 23.4万 人正在观看</div>
+        <button class="live-join-btn">进入直播间</button>
+      </div>
+    </div>
+
+    <div class="section-title">打赏列表</div>
+    <div class="card fade-in fade-in-delay-1">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(244,196,48,0.08);border-radius:10px;border:1px solid rgba(244,196,48,0.2)">
+          <div><div style="font-size:13px;font-weight:700">👑 宇宙飞船</div><div style="font-size:11px;color:var(--text-dim)">他会专门叫你名字</div></div>
+          <div style="font-size:14px;font-weight:700;color:var(--gold)">5000金币</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(155,93,229,0.08);border-radius:10px;border:1px solid rgba(155,93,229,0.2)">
+          <div><div style="font-size:13px;font-weight:700">🌟 星尘</div><div style="font-size:11px;color:var(--text-dim)">唱一首你点的歌</div></div>
+          <div style="font-size:14px;font-weight:700;color:var(--purple)">1000金币</div>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center;padding:10px;background:rgba(255,77,141,0.08);border-radius:10px;border:1px solid rgba(255,77,141,0.2)">
+          <div><div style="font-size:13px;font-weight:700">💗 心动</div><div style="font-size:11px;color:var(--text-dim)">谢谢宝贝~</div></div>
+          <div style="font-size:14px;font-weight:700;color:var(--pink)">100金币</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section-title">直播预告</div>
+    <div class="event-card fade-in fade-in-delay-2">
+      <div class="event-emoji">🎵</div>
+      <div class="event-body">
+        <div class="event-title">专辑录制直播</div>
+        <div class="event-desc">带粉丝进入录音棚，实时见证专辑诞生</div>
+        <div><span class="event-tag tag-gold">明天 20:00</span></div>
+      </div>
+    </div>
+    <div class="event-card">
+      <div class="event-emoji">🎂</div>
+      <div class="event-body">
+        <div class="event-title">生日特别直播</div>
+        <div class="event-desc">3月15日，一起过生日！限定礼物开箱</div>
+        <div><span class="event-tag tag-pink">3月15日</span></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SCANDAL PAGE -->
+  <div class="page" id="page-scandal">
+    <div class="page-header">
+      <div>
+        <div class="page-title">🕵️ 黑料室</div>
+        <div class="page-subtitle">真相只有你知道</div>
+      </div>
+    </div>
+
+    <div style="padding:12px 16px;font-size:13px;color:var(--text-dim);">⚠️ 你的选择将影响他的命运走向</div>
+
+    <div class="scandal-card fade-in" onclick="showModal('黑料·绯闻','狗仔曝光了更多照片。这次不只是吃饭——他们在咖啡厅待了3个小时，离开时君渡的耳朵是红的。你心里有个声音在说：这不只是工作...','你要怎么做？',['💪 力挺！这只是朋友', '🥺 心痛，但还是等他解释', '📢 扩散！让公司给交代', '💔 承受不住，暂时离开粉圈'])">
+      <div class="scandal-header"><div class="scandal-title">🔴 最新·绯闻深挖</div><div class="scandal-hot">🔥 沸腾中</div></div>
+      <div class="scandal-body">新照片曝光，咖啡厅共处3小时，君渡离开时耳朵微红。真相到底是什么？</div>
+      <div class="scandal-choices">
+        <button class="sc-choice pink" onclick="event.stopPropagation();doAction('力挺','你坚定地站出来力挺！粉圈士气大振，人气+2000')">力挺他</button>
+        <button class="sc-choice red" onclick="event.stopPropagation();doAction('质问','你质问了公司，黑粉趁机攻击，黑粉+0.5万')">质问公司</button>
+      </div>
+    </div>
+
+    <div class="scandal-card fade-in fade-in-delay-1" onclick="showModal('前任复出','一个自称是君渡前女友的账号突然出现，发帖说「我有他所有秘密」。粉丝们炸了，有人选择相信，有人认为是炒作...','你的判断',['🔍 仔细扒，看看是真是假', '💪 不信！这是造谣', '😱 如果是真的我接受不了', '🍿 先观望，等更多证据'])">
+      <div class="scandal-header"><div class="scandal-title">👻 神秘账号·前任现身？</div><div class="scandal-hot" style="color:var(--purple)">🌀 疑云</div></div>
+      <div class="scandal-body">自称前女友的账号爆料：「我有他所有的秘密」，全文3000字，细节惊人...</div>
+      <div class="scandal-choices">
+        <button class="sc-choice" onclick="event.stopPropagation();doAction('深挖','你决定深挖真相...')">深挖真相</button>
+        <button class="sc-choice red" onclick="event.stopPropagation();doAction('反黑','你组织粉丝反黑！黑粉-0.2万')">组织反黑</button>
+      </div>
+    </div>
+
+    <div class="scandal-card fade-in fade-in-delay-2" onclick="showModal('时间胶囊·解锁','三个月前，君渡给你留了一条定时消息，今天才能打开...\n\n「如果你看到这条消息，说明你还没有放弃我。谢谢你。无论外面发生什么，你是我练习最累的时候想到的那个人。」','你的感受',['😭 哭死了，永远支持他', '🥺 他知道我的存在吗？', '💗 截图永久保存', '📖 把这条消息写进日记'])">
+      <div class="scandal-header"><div class="scandal-title">⏰ 时间胶囊解锁</div><div class="scandal-hot" style="color:var(--gold)">✨ 限定</div></div>
+      <div class="scandal-body">三个月前他留给你的秘密消息今天解锁了......点击查看</div>
+    </div>
+
+    <div class="section-title">隐藏人设档案</div>
+    <div class="card fade-in fade-in-delay-3">
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px">💚 真实性格</span>
+          <span class="event-tag tag-green">已解锁</span>
+        </div>
+        <div style="font-size:12px;color:var(--text-dim);line-height:1.6">外冷内热型。在摄像机前永远淡淡的，但私下会给所有人买奶茶，经纪人说他「嘴硬心软是顶级」</div>
+        <div style="height:1px;background:var(--border)"></div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px">🔒 家庭背景</span>
+          <span style="font-size:11px;color:var(--text-dim)">需解锁更多剧情</span>
+        </div>
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <span style="font-size:13px">🔒 感情历史</span>
+          <span style="font-size:11px;color:var(--text-dim)">需解锁更多剧情</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JOURNAL PAGE -->
+  <div class="page" id="page-journal">
+    <div class="page-header">
+      <div>
+        <div class="page-title">📖 他的日记</div>
+        <div class="page-subtitle">第一人称 · 独家视角</div>
+      </div>
+    </div>
+
+    <div class="journal-entry fade-in" onclick="showModal('今天的日记','日期：2026年5月27日\n\n今天录音录到凌晨。制作人说我唱的那段要重来，因为「没有感情」。\n\n我坐在隔音房里想：什么是感情？\n\n后来我想到你。想到你每次超话给我留言的样子。\n\n然后我重新唱了一遍，制作人说：「这次对了。」\n\n谢谢你。虽然你不知道。','关闭',['📖 收藏这篇日记', '💬 去超话留言给他', '😭 哭死了'])">
+      <div class="journal-date">2026年5月27日 · 凌晨2:30</div>
+      <div class="journal-mood">今日心情：🌙 疲惫但满足</div>
+      <div class="journal-text">今天录音录到凌晨。制作人说我唱的那段要重来，因为「没有感情」。后来我想到了某个人，重新唱了一遍，制作人说：「这次对了。」谢谢你。虽然你不知道。</div>
+    </div>
+
+    <div class="journal-entry fade-in fade-in-delay-1" onclick="showModal('昨天的日记','日期：2026年5月26日\n\n综艺拍完了。\n\n主持人问我「你的理想型」，我说了一堆漂亮话，但其实我心里想的是：温柔的、会在我上热搜的时候不离不弃的那种。\n\n不知道有没有这样的人。','关闭',['📖 收藏这篇日记', '💬 去告诉他我就是'])">
+      <div class="journal-date">2026年5月26日 · 晚11:00</div>
+      <div class="journal-mood">今日心情：😊 疲惫但开心</div>
+      <div class="journal-text">综艺拍完了。主持人问我「你的理想型」，我说了一堆漂亮话，但其实心里想的是：温柔的、会在我上热搜的时候不离不弃的那种...</div>
+    </div>
+
+    <div class="journal-entry fade-in fade-in-delay-2">
+      <div class="journal-date">2026年5月24日</div>
+      <div class="journal-lock">🔒</div>
+      <div class="journal-locked-text">解锁条件：与他互动30次</div>
+      <div class="journal-locked-text" style="margin-top:4px;font-size:11px">已解锁 18/30</div>
+    </div>
+
+    <div class="journal-entry">
+      <div class="journal-date">2026年5月20日</div>
+      <div class="journal-lock">🔒</div>
+      <div class="journal-locked-text">解锁条件：CP热度达到90%</div>
+      <div class="journal-locked-text" style="margin-top:4px;font-size:11px">当前 82%</div>
+    </div>
+  </div>
+
+  <!-- BOTTOM NAV -->
+  <nav>
+    <div class="nav-item active" onclick="switchPage('home')" id="nav-home">
+      <div class="nav-icon">🏠</div>
+      <div>主页</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('ability')" id="nav-ability">
+      <div class="nav-icon">⚡</div>
+      <div>能力</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('hot')" id="nav-hot">
+      <div class="nav-icon">🔥</div>
+      <div>热搜</div>
+      <div class="nav-badge">3</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('inbox')" id="nav-inbox">
+      <div class="nav-icon">💬</div>
+      <div>私信</div>
+      <div class="nav-badge">5</div>
+    </div>
+    <div class="nav-item" onclick="switchPage('scandal')" id="nav-scandal">
+      <div class="nav-icon">🕵️</div>
+      <div>黑料</div>
+    </div>
+  </nav>
+
+</div>
+
+<script>
+const state = {
+  fans: 2380000, popularity: 5020000, heat: 87, blackFans: 0,
+  coins: 2400, mood: 78, gachaPity: 23, interactionCount: 18,
+  cpHeat: 82, scheduleDone: false, trainDone: false,
+};
+
+const pages = ['home','ability','schedule','hot','inbox','gacha','cp','live','scandal','journal'];
+
+// ========== LOGIN LOGIC ==========
+let passInput = '';
+const correctPass = '0506';
+
+function inputNum(n) {
+  if (passInput.length >= 4) return;
+  passInput += n;
+  updateDots();
+  if (passInput.length === 4) {
+    setTimeout(() => {
+      if (passInput === correctPass) {
+        document.getElementById('login').classList.add('hide');
+        setTimeout(() => {
+          document.getElementById('splash').classList.add('show');
+          setTimeout(() => {
+            document.getElementById('splash').classList.add('hide');
+            setTimeout(() => {
+              document.getElementById('splash').style.display = 'none';
+              document.getElementById('app').classList.add('show');
+              scheduleNotifications();
+            }, 800);
+          }, 2300);
+        }, 600);
+      } else {
+        showToast('密码错误');
+        clearPass();
+      }
+    }, 300);
+  }
+}
+
+function clearPass() {
+  passInput = '';
+  updateDots();
+}
+
+function updateDots() {
+  for (let i=1; i<=4; i++) {
+    const d = document.getElementById('d'+i);
+    if (i <= passInput.length) d.classList.add('filled');
+    else d.classList.remove('filled');
+  }
+}
+
+window.addEventListener('load', () => {
+  // 登录页面已默认显示
+});
+
+function switchPage(name) {
+  pages.forEach(p => {
+    const el = document.getElementById('page-' + p);
+    const nav = document.getElementById('nav-' + p);
+    if(el) el.classList.remove('active');
+    if(nav) nav.classList.remove('active');
+  });
+  const target = document.getElementById('page-' + name);
+  const navTarget = document.getElementById('nav-' + name);
+  if(target) target.classList.add('active');
+  if(navTarget) navTarget.classList.add('active');
+  if(name === 'inbox') { const b = document.querySelector('#nav-inbox .nav-badge'); if(b) b.style.display='none'; }
+  if(name === 'hot') { const b = document.querySelector('#nav-hot .nav-badge'); if(b) b.style.display='none'; }
+}
+
+function showToast(msg) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  setTimeout(() => t.classList.remove('show'), 2500);
+}
+
+function showModal(title, desc, actionLabel, choices) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-desc').textContent = desc;
+  const cc = document.getElementById('modal-choices');
+  cc.innerHTML = '';
+  if(choices) {
+    choices.forEach((c, i) => {
+      const btn = document.createElement('button');
+      btn.className = 'modal-choice ' + (i === 0 ? 'pink' : i === choices.length-1 ? 'red' : '');
+      btn.textContent = c;
+      btn.onclick = () => { closeModal(); handleModalChoice(c); };
+      cc.appendChild(btn);
+    });
+  }
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal() { document.getElementById('modal').classList.remove('open'); }
+function handleModalChoice(choice) {
+  const effects = {
+    '💪 力挺：工作饭局很正常！': '你站出来力挺！粉圈士气大振 🔥',
+    '🥺 吃醋：我嫉妒了，但还是爱他': '吃醋了但还是爱他 💕 与他的羁绊加深',
+    '🔍 扒皮：调查是不是真的': '你开始深挖，真相逐渐浮出水面...',
+    '💔 脱粉：承受不住，选择放手': '你暂时离开了粉圈... 但总有一天会回来的',
+    '💬 冲去评论区留言': '你冲进评论区！留言被他点赞了！❤️',
+    '🎵 预购支持，全款拿下': '预购成功！+10亲密度 🎵',
+  };
+  showToast(effects[choice] || choice + ' · 选择已记录！');
+  state.interactionCount++;
+}
+
+function doAction(name, desc) {
+  showToast(desc || name + ' 完成！');
+  state.interactionCount++;
+}
+
+function participateHot(rank, tag) {
+  showModal(tag, '这个话题正在全网热传，你要如何参与？', '选择行动', [
+    '💬 冲评论区，控评扫楼',
+    '📈 花500金币买热搜助推',
+    '🔥 转发扩散给更多人',
+    '🍿 吃瓜观望'
+  ]);
+}
+
+function doSchedule(name, result, effects) {
+  if(state.scheduleDone) { showToast('今日行程已完成，明天再来！'); return; }
+  state.scheduleDone = true;
+  showToast('✅ ' + name + ' · ' + result);
+  setTimeout(() => showToast('📈 效果：' + effects), 1500);
+}
+
+function doTrain() {
+  if(state.trainDone) { showToast('今日已练习，好好休息！💤'); return; }
+  state.trainDone = true;
+  showToast('💪 练习完成！能力经验+1');
+  setTimeout(() => showToast('🌟 唱 +0.1 · 跳 +0.1'), 1500);
+}
+
+const gachaPool = [
+  { rarity:'SSR', emoji:'🌙', name:'深夜物语·君渡', bg:'linear-gradient(135deg,#1a0a2e,#3d1f5d)', color:'#F4C430' },
+  { rarity:'SSR', emoji:'👑', name:'限定·王者归来', bg:'linear-gradient(135deg,#2e1a00,#5d3d00)', color:'#F4C430' },
+  { rarity:'SR', emoji:'🎤', name:'舞台盛装', bg:'linear-gradient(135deg,#0a1a2e,#1f2d5d)', color:'#9B5DE5' },
+  { rarity:'SR', emoji:'✈️', name:'机场随拍', bg:'linear-gradient(135deg,#0a2e1a,#1f5d3d)', color:'#9B5DE5' },
+  { rarity:'SR', emoji:'💜', name:'深夜通话', bg:'linear-gradient(135deg,#1a0a2e,#2d1f3d)', color:'#9B5DE5' },
+  { rarity:'R', emoji:'🏋️', name:'练习室汗水', bg:'linear-gradient(135deg,#1a1a2e,#2d2d3d)', color:'#4DACFF' },
+  { rarity:'R', emoji:'😊', name:'路人偶遇', bg:'linear-gradient(135deg,#1a2e1a,#2d3d2d)', color:'#4DACFF' },
+];
+
+function doGacha(times) {
+  const cost = times * 160;
+  if(state.coins < cost) { showToast('金币不足！充值后再来 💰'); return; }
+  state.coins -= cost;
+  state.gachaPity += times;
+  let result;
+  const rand = Math.random();
+  if(state.gachaPity >= 89 || rand < 0.016) {
+    result = gachaPool.filter(c=>c.rarity==='SSR')[Math.floor(Math.random()*2)];
+    state.gachaPity = 0;
+  } else if(rand < 0.16) {
+    result = gachaPool.filter(c=>c.rarity==='SR')[Math.floor(Math.random()*3)];
+  } else {
+    result = gachaPool.filter(c=>c.rarity==='R')[Math.floor(Math.random()*2)];
+  }
+  showGachaResult(result);
+}
+
+function showGachaResult(card) {
+  const rc = document.getElementById('gacha-result-card');
+  rc.style.background = card.bg;
+  rc.style.boxShadow = `0 0 60px ${card.color}40`;
+  document.getElementById('gacha-result-emoji').textContent = card.emoji;
+  document.getElementById('gacha-result-rarity').textContent = card.rarity;
+  document.getElementById('gacha-result-rarity').style.color = card.color;
+  document.getElementById('gacha-result-name').textContent = card.name;
+  document.getElementById('gacha-result').classList.add('open');
+}
+function closeGachaResult() {
+  document.getElementById('gacha-result').classList.remove('open');
+  showToast('✨ 收入图鉴！');
+}
+
+const chatPersonas = {
+  idol: {
+    name:'君渡', avatar:'⭐', status:'● 在线',
+    greeting:'睡不着，在吗？想跟你说说话...',
+    responses: [
+      '你今天有在超话看我发的那条吗？',
+      '我刚练完，累死了。但想到你的留言就又有力气了。',
+      '你喜欢我唱的哪首歌？',
+      '有时候舞台上我会想，那些加油的声音里有没有你。',
+      '不许告诉别人啊，我今天偷懒了十分钟。',
+      '你吃饭了吗。',
+      '......我有点想见你。',
+      '刚被经纪人骂了，说我综艺不够活泼。烦。',
+      '谢谢你一直都在。',
+      '下次签售你来吗？',
+    ]
+  },
+  manager: {
+    name:'经纪人 朴队', avatar:'👔', status:'● 在线',
+    greeting:'练习室预约好了，下午2点，准时到！',
+    responses: ['这周行程满的，你保重身体。','综艺那期剪出来了，效果不错！','新专辑排期定了，三个月后发行。','记者问了一些问题，我们统一口径。']
+  },
+  cp: {
+    name:'雷诺', avatar:'🌊', status:'● 在线',
+    greeting:'哥，你发的那条微博什么意思啊😤',
+    responses: ['你今天综艺怎么这么放电，我CP粉又来找我了啊。','下次一起拍杂志吧，我觉得我们搭。','我看你粉丝在控评，你家粉丝真的好厉害。','哥你晚上有没有空打游戏。']
+  },
+  fan: {
+    name:'粉丝站姐_玉米地', avatar:'🌽', status:'最近活跃',
+    greeting:'今天机场的物料都整理好了，发你啦！',
+    responses: ['机场高清大图已经发出去了，转发量超高！','这次签售的应援棒样品来啦~','超话今天冲到第一了！！！！']
+  },
+  ex: {
+    name:'未知号码', avatar:'👻', status:'● 已读',
+    greeting:'你以为我不知道吗',
+    responses: ['......','他有很多秘密。','你真的了解他吗？']
+  }
+};
+
+let currentChat = null;
+let chatHistory = {};
+
+function openChat(persona) {
+  currentChat = persona;
+  if(!chatHistory[persona]) chatHistory[persona] = [];
+  const p = chatPersonas[persona];
+  document.getElementById('chat-header-name').textContent = p.name;
+  document.getElementById('chat-header-avatar').textContent = p.avatar;
+  document.getElementById('chat-header-status').textContent = p.status;
+  const msgs = document.getElementById('chat-messages');
+  msgs.innerHTML = '';
+  if(chatHistory[persona].length === 0) chatHistory[persona].push({ from:'idol', text: p.greeting });
+  chatHistory[persona].forEach(m => addBubble(m.from, m.text, false));
+  document.getElementById('chat-view').classList.add('open');
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function closeChat() { document.getElementById('chat-view').classList.remove('open'); }
+
+function addBubble(from, text, scroll=true) {
+  const msgs = document.getElementById('chat-messages');
+  const wrap = document.createElement('div');
+  wrap.className = 'bubble-wrap ' + (from === 'user' ? 'user' : '');
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble ' + (from === 'user' ? 'user' : 'idol');
+  bubble.textContent = text;
+  wrap.appendChild(bubble);
+  msgs.appendChild(wrap);
+  if(scroll) msgs.scrollTop = msgs.scrollHeight;
+}
+
+function addTyping() {
+  const msgs = document.getElementById('chat-messages');
+  const wrap = document.createElement('div');
+  wrap.id = 'typing-wrap';
+  wrap.className = 'bubble-wrap';
+  const bubble = document.createElement('div');
+  bubble.className = 'bubble idol';
+  bubble.innerHTML = '<div class="typing-indicator"><div class="typing-dot"></div><div class="typing-dot"></div><div class="typing-dot"></div></div>';
+  wrap.appendChild(bubble);
+  msgs.appendChild(wrap);
+  msgs.scrollTop = msgs.scrollHeight;
+}
+
+function sendMessage() {
+  const input = document.getElementById('chat-input');
+  const text = input.value.trim();
+  if(!text) return;
+  input.value = '';
+  chatHistory[currentChat].push({ from:'user', text });
+  addBubble('user', text);
+  addTyping();
+  const persona = chatPersonas[currentChat];
+  setTimeout(() => {
+    const tw = document.getElementById('typing-wrap');
+    if(tw) tw.remove();
+    const response = persona.responses[Math.floor(Math.random() * persona.responses.length)];
+    chatHistory[currentChat].push({ from:'idol', text: response });
+    addBubble('idol', response);
+    state.interactionCount++;
+  }, 1000 + Math.random() * 1500);
+}
+
+function enterLive() {
+  showModal('进入直播间','君渡正在直播！他正在弹吉他，眼神温柔。弹幕飞速滚动，他偶尔抬头看一眼说「宝贝们辛苦了」。','打赏互动',['💗 打赏100金币·谢谢宝贝', '🌟 打赏1000金币·点歌', '👑 打赏5000金币·叫名字', '🍿 就看看不打赏']);
+}
+
+function scheduleNotifications() {
+  const notifs = [
+    { icon:'⭐', title:'君渡', body:'你在吗？我刚结束练习' },
+    { icon:'🔥', title:'热搜新增', body:'#君渡深夜上线# 冲到第一了！' },
+    { icon:'💜', title:'CP动态', body:'渡诺CP新素材！练习室互动视频' },
+    { icon:'🎴', title:'限时活动', body:'抽卡双倍概率！限时2小时' },
+    { icon:'📖', title:'新日记', body:'君渡更新了今天的日记' },
+  ];
+  let delay = 5000;
+  notifs.forEach(n => {
+    setTimeout(() => showNotification(n.icon, n.title, n.body), delay);
+    delay += 12000 + Math.random() * 8000;
+  });
+}
+
+function showNotification(icon, title, body) {
+  document.getElementById('notif-icon').textContent = icon;
+  document.getElementById('notif-title').textContent = title;
+  document.getElementById('notif-body').textContent = body;
+  const p = document.getElementById('notif-popup');
+  p.classList.add('show');
+  setTimeout(() => p.classList.remove('show'), 4000);
+}
+
+document.getElementById('modal').addEventListener('click', function(e) {
+  if(e.target === this) closeModal();
+});
+</script>
+</body>
+</html>
